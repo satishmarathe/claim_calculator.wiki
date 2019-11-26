@@ -66,3 +66,19 @@ However the correct way to call is 👍
 NOTE the difference - we do NOT pass the actual DTO as a response but we state it as a method : any()
 
 This change helped resolve the issue of empty response in Unit test
+
+
+***
+#3 How to speed up our unit tests ?
+One observation while testing the controller was that though we were mocking the service response ( thereby not making a call to any database ) - the db insert , db creation etc was being done.
+This is unnecessary and a waste of time .
+This is was the offending code in our unit test class :
+`@ExtendWith(SpringExtension.class)
+@SpringBootTest
+@AutoConfigureMockMvc
+class TieredClaimControllerTest {`
+
+This needed to be changed to  
+`@ExtendWith(SpringExtension.class)
+@WebMvcTest(controllers = TieredClaimController.class)
+class TieredClaimControllerTest {`
