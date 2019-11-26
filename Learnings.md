@@ -1,0 +1,40 @@
+#1
+We were trying to unit test the controller :
+`@CrossOrigin
+
+ @PostMapping(path="/tiered/calc")	
+	public ResponseEntity<?> getTieredClaim(@RequestBody ClaimRequestDto claimRequestDto) {`
+
+The 'ClaimRequestDto' has two LocalDate fields 
+
+The problem we were encountering was:
+
+***
+Stacktrace :
+>>>> to date = <<<<<< 2019-07-02
+2019-11-26 20:24:39.056  WARN 12272 --- [           main] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.http.converter.HttpMessageNotReadableException: JSON parse error: Expected array or string.; nested exception is com.fasterxml.jackson.databind.exc.MismatchedInputException: Expected array or string.
+ at [Source: (PushbackInputStream); line: 1, column: 41] (through reference chain: com.profectus.product.claim.calculator.dto.ClaimRequestDto["fromDate"])]
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /claim/tiered/calc
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", Accept:"application/json"]
+             Body = {"productTypeSource":"merch","fromDate":{"year":2019,"month":"JULY","dayOfMonth":2,"monthValue":7,"era":"CE","dayOfWeek":"TUESDAY","dayOfYear":183,"leapYear":false,"chronology":{"id":"ISO","calendarType":"iso8601"}},"toDate":{"year":2019,"month":"JULY","dayOfMonth":2,"monthValue":7,"era":"CE","dayOfWeek":"TUESDAY","dayOfYear":183,"leapYear":false,"chronology":{"id":"ISO","calendarType":"iso8601"}}}
+    Session Attrs = {}
+
+Handler:
+             Type = com.profectus.product.claim.calculator.controller.TieredClaimController
+           Method = com.profectus.product.claim.calculator.controller.TieredClaimController#getTieredClaim(ClaimRequestDto)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = org.springframework.http.converter.HttpMessageNotReadableException
+
+
+***
+WE found the solution mentioned here:
+https://stackoverflow.com/questions/49897948/how-do-you-convert-the-localdate-field-to-json
