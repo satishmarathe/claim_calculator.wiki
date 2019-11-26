@@ -1,4 +1,4 @@
-#1
+**#1**
 We were trying to unit test the controller :
 `@CrossOrigin
 
@@ -38,3 +38,20 @@ Resolved Exception:
 ***
 WE found the solution mentioned here:
 https://stackoverflow.com/questions/49897948/how-do-you-convert-the-localdate-field-to-json
+
+
+***
+#2
+We are mocking a response and returning it back while unit testing controller.
+So we expect the response to have data .
+However we get a empty / null response 👍 
+`MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json"]
+     Content type = application/json
+            ** Body = []**
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+`
