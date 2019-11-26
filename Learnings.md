@@ -54,4 +54,15 @@ However we get a empty / null response 👍
     Forwarded URL = null
    Redirected URL = null
           Cookies = []
-`
+
+Finally found root cause and solution.
+
+We were making the call this way :
+`doReturn(mockTieredClaimDtoList).when(tieredClaimService).calculateClaim(postClaimRequestDto);`
+
+However the correct way to call is 👍 
+`doReturn(mockTieredClaimDtoList).when(tieredClaimService).calculateClaim(**any()**);`
+
+NOTE the difference - we do NOT pass the actual DTO as a response but we state it as a method : any()
+
+This change helped resolve the issue of empty response in Unit test
