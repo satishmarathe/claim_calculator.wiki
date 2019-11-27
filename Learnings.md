@@ -127,3 +127,28 @@ So the correct way to mock is:
 Remove the autowiring of discountTierService ( delete all of that code ) 
 Then within the method write this line:
 `DiscountTierService discountTierService = mock(DiscountTierService.class);`
+
+Here is the complete code:
+> @ExtendWith(SpringExtension.class)
+@SpringBootTest
+class TieredClaimServiceTest {
+
+	@Autowired
+	private TieredClaimService tieredClaimService;	
+
+	@MockBean
+	private SalesRepository salesRepository;	
+
+	//@Autowired
+	//private DiscountTierService discountTierService;	
+
+	@Test
+	@DisplayName("POST /claim/tiered/calc - Positive Business scenario we should get back Response")
+	void tieredClaimPositiveScenario() throws Exception {
+		
+		/** this is a critical piece - NOTE that we have commented off the autowiring of this service in this test 
+         of ours since 
+		 * this service method is not called directly so if we want to mock such methods then we need to explcitly 
+         mock the class  
+		 */
+		DiscountTierService discountTierService = mock(DiscountTierService.class);
