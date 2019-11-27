@@ -82,3 +82,48 @@ This needed to be changed to
 `@ExtendWith(SpringExtension.class)
 @WebMvcTest(controllers = TieredClaimController.class)
 class TieredClaimControllerTest {`
+
+
+***
+**#4** Unit testing a Service method which internally uses another service's method
+
+Consider this example:
+We want to test this service method 
+
+`@Service
+
+public class TieredClaimServiceImpl implements TieredClaimService {
+	@Autowired
+	private DiscountTierService discountTierService;
+public List <TieredClaimDto>  calculateClaim(ClaimRequestDto claimRequestDto) {
+    List<DiscountTierDto> discountTierList = discountTierService.get();
+` 
+
+Here we are internally using the 'DiscountTierService' which itself makes database calls.
+
+Now when we unit test we want to isolate our tests ( so we mock db calls ) 
+So in this case we want to mock the call made by the service 'DiscountTierService ' BUT ....
+This service is NOT called directly it is getting called indirectly ....
+
+So the first layman approach to unit test was:
+`@ExtendWith(SpringExtension.class)
+@SpringBootTest
+class TieredClaimServiceTest {
+@Autowired
+	private DiscountTierService discountTierService;
+/** this line gives below exception **/
+doReturn(mockDiscountTierList).when(discountTierService).get();`
+
+This gave the following exception
+> org.mockito.exceptions.misusing.NotAMockException:
+
+Argument passed to when() is not a mock!
+Example of correct stubbing:
+    doThrow(new RuntimeException()).when(mock).someMethod();
+        at com.profectus.product.claim.calculator.service.TieredClaimServiceTest.tieredClaimPositiveScenario(TieredClaimServiceTest.java:67)
+
+
+So the correct way to mock is:
+Remove the autowiring of discountTierService ( delete all of that code ) 
+Then within the method write this line:
+`DiscountTierService discountTierService = mock(DiscountTierService.class);`
